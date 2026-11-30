@@ -5,11 +5,15 @@ export class HomePage {
     readonly search: Locator;
     readonly searchButton: Locator;
     readonly productNames: Locator;
+    readonly sortDropdown: Locator;
+    readonly productPrices: Locator;
 
     constructor (readonly page: Page) {
         this.search = page.getByPlaceholder('Search');
         this.searchButton = page.getByRole('button', {name: 'Search'});
         this.productNames = page.locator('[data-test="product-name"]');
+        this.sortDropdown = page.getByRole('combobox');
+        this.productPrices = page.locator('[data-test="product-price"]');
     }
 
     async goto() {
@@ -28,5 +32,14 @@ export class HomePage {
     async getProductNames(): Promise<string[]> {
         await this.productNames.first().waitFor();
         return this.productNames.allTextContents();
+    }
+
+    async sortBy(option: string) {
+        await this.sortDropdown.selectOption({ label: option });
+    }
+
+    async getProductPrices(): Promise<number[]> {
+        const texts = await this.productPrices.allTextContents();
+        return texts.map((text) => parseFloat(text.replace(/[^0-9.]/g, '')));
     }
 };
